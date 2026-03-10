@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>روليت الضباب</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold: #f5c842;
+  --gold2: #d4a017;
+  --dark: #080810;
+  --dark2: #0f0f1a;
+  --card: #111120;
+  --card2: #181830;
+  --border: rgba(245,200,66,0.12);
+  --border2: rgba(245,200,66,0.28);
+  --text: #e8e8f4;
+  --muted: #606080;
+  --green: #00e676;
+  --red: #ff4444;
+  --blue: #4fc3f7;
+  --purple: #b39ddb;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  background:var(--dark);
+  color:var(--text);
+  font-family:'Cairo',sans-serif;
+  min-height:100vh;
+}
+
+/* ══════════ BACKGROUND ══════════ */
+.bg-fx{
+  position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 55% 35% at 15% 15%, rgba(245,200,66,.05) 0%,transparent 65%),
+    radial-gradient(ellipse 45% 55% at 85% 85%, rgba(70,70,200,.06) 0%,transparent 65%);
+}
+.bg-grid{
+  position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    linear-gradient(rgba(245,200,66,.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(245,200,66,.025) 1px,transparent 1px);
+  background-size:48px 48px;
+}
+
+/* ══════════ LOGIN SCREEN ══════════ */
+#loginScreen{
+  position:fixed;inset:0;z-index:100;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--dark);
+}
+.login-box{
+  width:100%;max-width:420px;
+  background:var(--card);
+  border:1px solid var(--border2);
+  border-radius:24px;
+  padding:40px 36px;
+  text-align:center;
+  position:relative;
+  overflow:hidden;
+  animation:popIn .5s cubic-bezier(.34,1.56,.64,1) both;
+}
+.login-box::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+}
+.login-logo{
+  width:70px;height:70px;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  border-radius:20px;
+  margin:0 auto 20px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:34px;
+  box-shadow:0 6px 28px rgba(245,200,66,.3);
+}
+.login-box h1{font-size:22px;font-weight:900;color:var(--gold);margin-bottom:4px}
+.login-box p{font-size:13px;color:var(--muted);margin-bottom:28px}
+.login-tabs{
+  display:flex;gap:8px;margin-bottom:24px;
+  background:var(--dark2);border-radius:12px;padding:4px;
+}
+.login-tab{
+  flex:1;padding:9px;border:none;background:transparent;
+  color:var(--muted);font-family:inherit;font-size:13px;font-weight:600;
+  border-radius:9px;cursor:pointer;transition:.2s;
+}
+.login-tab.active{background:var(--card2);color:var(--gold)}
+.login-field{
+  background:var(--dark2);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:13px 16px;
+  width:100%;color:var(--text);
+  font-family:inherit;font-size:14px;
+  outline:none;transition:.2s;
+  margin-bottom:12px;
+  direction:ltr;text-align:center;
+}
+.login-field:focus{border-color:var(--gold2)}
+.login-field::placeholder{color:var(--muted);direction:rtl;text-align:right}
+.login-btn{
+  width:100%;padding:14px;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  color:var(--dark);border:none;border-radius:12px;
+  font-family:inherit;font-size:15px;font-weight:900;
+  cursor:pointer;transition:.2s;margin-top:4px;
+}
+.login-btn:hover{opacity:.9;transform:translateY(-1px)}
+.login-err{
+  font-size:12px;color:var(--red);
+  margin-top:10px;display:none;
+}
+.login-hint{font-size:11px;color:var(--muted);margin-top:14px}
+
+/* ══════════ APP SHELL ══════════ */
+#app{display:none}
+.sidebar{
+  position:fixed;top:0;right:0;bottom:0;
+  width:240px;
+  background:var(--card);
+  border-left:1px solid var(--border);
+  display:flex;flex-direction:column;
+  z-index:50;
+  transition:transform .3s;
+}
+@media(max-width:768px){
+  .sidebar{transform:translateX(100%)}
+  .sidebar.open{transform:translateX(0)}
+}
+.sb-logo{
+  padding:24px 20px 20px;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:12px;
+}
+.sb-logo-icon{
+  width:40px;height:40px;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  border-radius:10px;font-size:20px;
+  display:flex;align-items:center;justify-content:center;
+}
+.sb-logo-text h2{font-size:15px;font-weight:900;color:var(--gold)}
+.sb-logo-text span{font-size:11px;color:var(--muted)}
+
+.sb-nav{flex:1;padding:16px 12px;overflow-y:auto}
+.sb-section{font-size:10px;color:var(--muted);font-weight:700;letter-spacing:1.5px;padding:12px 8px 6px;text-transform:uppercase}
+.sb-item{
+  display:flex;align-items:center;gap:10px;
+  padding:11px 12px;border-radius:10px;
+  font-size:13px;font-weight:600;color:var(--muted);
+  cursor:pointer;transition:.15s;margin-bottom:2px;
+  border:1px solid transparent;
+}
+.sb-item:hover{background:var(--card2);color:var(--text)}
+.sb-item.active{
+  background:rgba(245,200,66,.1);
+  color:var(--gold);
+  border-color:var(--border);
+}
+.sb-item .ic{font-size:17px;width:22px;text-align:center}
+
+.sb-user{
+  padding:16px;
+  border-top:1px solid var(--border);
+}
+.sb-user-info{
+  display:flex;align-items:center;gap:10px;margin-bottom:10px;
+}
+.sb-avatar{
+  width:36px;height:36px;border-radius:10px;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;font-weight:900;color:var(--dark);flex-shrink:0;
+}
+.sb-name{font-size:13px;font-weight:700}
+.sb-role{font-size:11px;color:var(--muted)}
+.logout-btn{
+  width:100%;padding:9px;
+  background:rgba(255,68,68,.1);border:1px solid rgba(255,68,68,.2);
+  color:var(--red);border-radius:9px;font-family:inherit;
+  font-size:12px;font-weight:700;cursor:pointer;transition:.2s;
+}
+.logout-btn:hover{background:rgba(255,68,68,.2)}
+
+/* ══════════ MAIN CONTENT ══════════ */
+.main{
+  margin-right:240px;
+  min-height:100vh;
+  padding:28px 28px 40px;
+  position:relative;z-index:1;
+}
+@media(max-width:768px){
+  .main{margin-right:0;padding:16px 16px 40px}
+}
+
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:28px;
+}
+.topbar h1{font-size:20px;font-weight:900}
+.topbar h1 span{color:var(--gold)}
+.menu-btn{
+  display:none;
+  background:var(--card);border:1px solid var(--border);
+  border-radius:10px;padding:9px 12px;
+  font-size:18px;cursor:pointer;color:var(--text);
+}
+@media(max-width:768px){.menu-btn{display:block}}
+
+/* ══════════ PAGE ══════════ */
+.page{display:none}
+.page.active{display:block;animation:fadeUp .35s ease both}
+
+/* ══════════ STATS GRID ══════════ */
+.stats-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:16px;margin-bottom:28px;
+}
+@media(max-width:900px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:450px){.stats-grid{grid-template-columns:1fr 1fr}}
+
+.scard{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:16px;padding:20px;
+  position:relative;overflow:hidden;
+  transition:.2s;cursor:default;
+}
+.scard:hover{border-color:var(--border2);transform:translateY(-3px)}
+.scard::after{
+  content:'';position:absolute;
+  top:0;left:0;right:0;height:2px;
+}
+.scard.c1::after{background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.scard.c2::after{background:linear-gradient(90deg,transparent,var(--green),transparent)}
+.scard.c3::after{background:linear-gradient(90deg,transparent,var(--blue),transparent)}
+.scard.c4::after{background:linear-gradient(90deg,transparent,var(--purple),transparent)}
+.scard .ic{font-size:26px;margin-bottom:10px;display:block}
+.scard .val{font-size:30px;font-weight:900;line-height:1}
+.scard.c1 .val{color:var(--gold)}
+.scard.c2 .val{color:var(--green)}
+.scard.c3 .val{color:var(--blue)}
+.scard.c4 .val{color:var(--purple)}
+.scard .lbl{font-size:11px;color:var(--muted);margin-top:5px;font-weight:600}
+
+/* ══════════ CARD COMPONENT ══════════ */
+.card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:18px;
+  overflow:hidden;
+  margin-bottom:20px;
+}
+.card-head{
+  padding:18px 22px;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.card-title{font-size:14px;font-weight:700;color:var(--gold);display:flex;align-items:center;gap:8px}
+.card-body{padding:22px}
+.card-badge{
+  font-size:11px;background:var(--dark2);
+  border:1px solid var(--border);
+  padding:4px 12px;border-radius:20px;color:var(--muted);
+}
+
+/* ══════════ SEARCH BAR ══════════ */
+.search-row{display:flex;gap:10px}
+.search-in{
+  flex:1;background:var(--dark2);
+  border:1px solid var(--border);border-radius:10px;
+  padding:12px 16px;color:var(--text);font-family:inherit;font-size:13px;
+  outline:none;transition:.2s;direction:ltr;
+}
+.search-in:focus{border-color:var(--gold2)}
+.search-in::placeholder{color:var(--muted)}
+.search-btn{
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  color:var(--dark);border:none;border-radius:10px;
+  padding:12px 20px;font-family:inherit;font-size:13px;font-weight:700;
+  cursor:pointer;transition:.15s;white-space:nowrap;
+}
+.search-btn:hover{opacity:.9}
+
+/* ══════════ USER PROFILE ══════════ */
+.profile-header{
+  display:flex;align-items:center;gap:18px;
+  padding-bottom:22px;border-bottom:1px solid var(--border);margin-bottom:22px;
+}
+.profile-avatar{
+  width:64px;height:64px;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  border-radius:16px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:28px;font-weight:900;color:var(--dark);flex-shrink:0;
+  box-shadow:0 4px 20px rgba(245,200,66,.25);
+}
+.profile-name{font-size:18px;font-weight:800}
+.profile-uid{font-size:11px;color:var(--muted);direction:ltr;margin-top:3px}
+.profile-user{font-size:13px;color:var(--gold);margin-top:2px}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.badge{
+  padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;
+}
+.badge.ok  {background:rgba(0,230,118,.12);color:var(--green);border:1px solid rgba(0,230,118,.25)}
+.badge.ban {background:rgba(255,68,68,.12); color:var(--red);  border:1px solid rgba(255,68,68,.25)}
+.badge.adm {background:rgba(245,200,66,.12);color:var(--gold); border:1px solid var(--border2)}
+
+.mini-stats{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:22px;
+}
+@media(max-width:500px){.mini-stats{grid-template-columns:repeat(2,1fr)}}
+.ms{
+  background:var(--dark2);border:1px solid var(--border);
+  border-radius:10px;padding:14px;text-align:center;
+}
+.ms-val{font-size:22px;font-weight:900;color:var(--gold)}
+.ms-lbl{font-size:10px;color:var(--muted);margin-top:3px}
+
+.info-rows{}
+.ir{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:10px 0;border-bottom:1px solid rgba(255,255,255,.04);
+}
+.ir:last-child{border-bottom:none}
+.ir-k{font-size:12px;color:var(--muted)}
+.ir-v{font-size:12px;font-weight:700;direction:ltr}
+.ir-v.g{color:var(--green)}
+.ir-v.r{color:var(--red)}
+.ir-v.y{color:var(--gold)}
+
+/* ══════════ TABLE ══════════ */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+thead tr{background:var(--dark2)}
+thead th{
+  padding:11px 14px;font-size:11px;color:var(--muted);
+  font-weight:700;text-align:right;white-space:nowrap;
+}
+tbody tr{border-bottom:1px solid var(--border);transition:.15s;cursor:pointer}
+tbody tr:hover{background:rgba(245,200,66,.03)}
+tbody tr:last-child{border-bottom:none}
+tbody td{padding:12px 14px;font-size:12px}
+.t-name{font-weight:700}
+.t-sub{color:var(--muted);font-size:11px}
+.t-id{color:var(--muted);direction:ltr;font-size:11px}
+.t-num{font-weight:700;color:var(--blue)}
+.t-win{font-weight:700;color:var(--green)}
+.t-st span{padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700}
+.t-st .ok {background:rgba(0,230,118,.1);color:var(--green)}
+.t-st .ban{background:rgba(255,68,68,.1); color:var(--red)}
+.nm{} @media(max-width:600px){.nm{display:none}}
+
+/* ══════════ ROULETTE ITEMS ══════════ */
+.r-item{
+  display:flex;align-items:center;gap:14px;
+  padding:14px 0;border-bottom:1px solid var(--border);
+}
+.r-item:last-child{border-bottom:none}
+.r-ic{font-size:22px;width:36px;text-align:center}
+.r-info{flex:1}
+.r-title{font-size:13px;font-weight:700}
+.r-meta{font-size:11px;color:var(--muted);margin-top:2px;direction:ltr}
+.r-badge{padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700}
+.r-badge.on {background:rgba(0,230,118,.1);color:var(--green)}
+.r-badge.off{background:rgba(112,112,160,.1);color:var(--muted)}
+
+/* ══════════ CHANNEL ITEMS ══════════ */
+.ch-item{
+  display:flex;align-items:center;gap:12px;
+  background:var(--dark2);border:1px solid var(--border);
+  border-radius:10px;padding:12px 14px;margin-bottom:8px;
+}
+.ch-item:last-child{margin-bottom:0}
+.ch-ic{font-size:18px}
+.ch-name{flex:1;font-size:12px;font-weight:700}
+.ch-date{font-size:10px;color:var(--muted);direction:ltr}
+
+/* ══════════ LOADING / EMPTY / ERROR ══════════ */
+.spinner{
+  width:32px;height:32px;border:3px solid var(--border);
+  border-top-color:var(--gold);border-radius:50%;
+  animation:spin .7s linear infinite;margin:0 auto 10px;
+}
+.center-msg{text-align:center;padding:36px 20px;color:var(--muted);font-size:13px;display:none}
+.center-msg.show{display:block}
+.center-msg .big{font-size:36px;margin-bottom:10px}
+
+/* ══════════ ADMIN BAN ACTIONS ══════════ */
+.action-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.btn{
+  padding:9px 18px;border-radius:9px;font-family:inherit;
+  font-size:12px;font-weight:700;cursor:pointer;transition:.15s;border:none;
+}
+.btn-red  {background:rgba(255,68,68,.12);color:var(--red);border:1px solid rgba(255,68,68,.25)}
+.btn-green{background:rgba(0,230,118,.12);color:var(--green);border:1px solid rgba(0,230,118,.25)}
+.btn-gold {background:rgba(245,200,66,.12);color:var(--gold);border:1px solid var(--border2)}
+.btn:hover{filter:brightness(1.2)}
+
+/* ══════════ TOAST ══════════ */
+.toast{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);
+  background:var(--card2);border:1px solid var(--border2);
+  padding:12px 22px;border-radius:50px;
+  font-size:13px;font-weight:600;
+  transition:.3s;z-index:999;white-space:nowrap;
+}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* ══════════ FOOTER ══════════ */
+.footer{
+  text-align:center;color:var(--muted);font-size:11px;
+  padding:24px 0 0;border-top:1px solid var(--border);margin-top:12px;
+}
+.footer b{color:var(--gold)}
+
+/* ══════════ ANIMATIONS ══════════ */
+@keyframes fadeUp {from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes popIn  {from{opacity:0;transform:scale(.9)}        to{opacity:1;transform:scale(1)}}
+@keyframes spin   {to{transform:rotate(360deg)}}
+@keyframes pulse  {0%,100%{opacity:1}50%{opacity:.5}}
+</style>
+</head>
+<body>
+<div class="bg-fx"></div>
+<div class="bg-grid"></div>
+
+<!-- ══════════ LOGIN ══════════ -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">🎰</div>
+    <h1>روليت الضباب</h1>
+    <p>سجّل دخولك للمتابعة</p>
+
+    <div class="login-tabs">
+      <button class="login-tab active" onclick="switchTab('user')">👤 مستخدم</button>
+      <button class="login-tab" onclick="switchTab('admin')">⭐ أدمن</button>
+    </div>
+
+    <!-- User Login -->
+    <div id="tabUser">
+      <input class="login-field" id="userIdIn" type="text" placeholder="أدخل User ID الخاص بك" />
+      <button class="login-btn" onclick="loginUser()">دخول</button>
+      <div class="login-hint">يمكنك معرفة ID الخاص بك عبر البوت باستخدام أمر /start</div>
+    </div>
+
+    <!-- Admin Login -->
+    <div id="tabAdmin" style="display:none">
+      <input class="login-field" id="adminPass" type="password" placeholder="كلمة مرور الأدمن" />
+      <button class="login-btn" onclick="loginAdmin()">دخول كأدمن</button>
+    </div>
+
+    <div class="login-err" id="loginErr">❌ بيانات غير صحيحة</div>
+  </div>
+</div>
+
+<!-- ══════════ APP ══════════ -->
+<div id="app">
+
+  <!-- Sidebar -->
+  <div class="sidebar" id="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-icon">🎰</div>
+      <div class="sb-logo-text">
+        <h2>روليت الضباب</h2>
+        <span id="sb-role-label">لوحة التحكم</span>
+      </div>
+    </div>
+
+    <nav class="sb-nav">
+      <!-- User Pages -->
+      <div id="nav-user-sec">
+        <div class="sb-section">حسابي</div>
+        <div class="sb-item active" onclick="goPage('myProfile')" id="nav-myProfile">
+          <span class="ic">👤</span> ملفي الشخصي
+        </div>
+        <div class="sb-item" onclick="goPage('myRoulettes')" id="nav-myRoulettes">
+          <span class="ic">🎰</span> روليتاتي
+        </div>
+        <div class="sb-item" onclick="goPage('myChannels')" id="nav-myChannels">
+          <span class="ic">📡</span> قنواتي
+        </div>
+      </div>
+
+      <!-- Admin Pages -->
+      <div id="nav-admin-sec" style="display:none">
+        <div class="sb-section">الإدارة</div>
+        <div class="sb-item" onclick="goPage('dashboard')" id="nav-dashboard">
+          <span class="ic">📊</span> لوحة الإحصائيات
+        </div>
+        <div class="sb-item" onclick="goPage('users')" id="nav-users">
+          <span class="ic">👥</span> المستخدمون
+        </div>
+        <div class="sb-item" onclick="goPage('roulettes')" id="nav-roulettes">
+          <span class="ic">🎰</span> الروليتات
+        </div>
+        <div class="sb-item" onclick="goPage('banned')" id="nav-banned">
+          <span class="ic">🚫</span> المحظورون
+        </div>
+        <div class="sb-section">المستخدم</div>
+        <div class="sb-item" onclick="goPage('searchUser')" id="nav-searchUser">
+          <span class="ic">🔍</span> بحث عن مستخدم
+        </div>
+      </div>
+    </nav>
+
+    <div class="sb-user">
+      <div class="sb-user-info">
+        <div class="sb-avatar" id="sb-av">؟</div>
+        <div>
+          <div class="sb-name" id="sb-name">—</div>
+          <div class="sb-role" id="sb-role">—</div>
+        </div>
+      </div>
+      <button class="logout-btn" onclick="logout()">🚪 تسجيل خروج</button>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="topbar">
+      <h1 id="pageTitle">ملفي <span>الشخصي</span></h1>
+      <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+    </div>
+
+    <!-- ═══ PAGE: myProfile ═══ -->
+    <div class="page active" id="page-myProfile">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">👤 معلوماتي</div>
+        </div>
+        <div class="card-body">
+          <div class="profile-header">
+            <div class="profile-avatar" id="p-av">؟</div>
+            <div>
+              <div class="profile-name" id="p-name">—</div>
+              <div class="profile-user" id="p-user"></div>
+              <div class="profile-uid" id="p-uid"></div>
+              <div class="badges" id="p-badges"></div>
+            </div>
+          </div>
+          <div class="mini-stats">
+            <div class="ms"><div class="ms-val" id="p-parts">0</div><div class="ms-lbl">🎯 مشاركة</div></div>
+            <div class="ms"><div class="ms-val" id="p-wins">0</div><div class="ms-lbl">🏆 فوز</div></div>
+            <div class="ms"><div class="ms-val" id="p-rate">0%</div><div class="ms-lbl">📈 معدل الفوز</div></div>
+            <div class="ms"><div class="ms-val" id="p-tickets">0</div><div class="ms-lbl">🎟️ تذاكر</div></div>
+            <div class="ms"><div class="ms-val" id="p-created">0</div><div class="ms-lbl">🎰 أنشأ روليت</div></div>
+            <div class="ms"><div class="ms-val" id="p-channels">0</div><div class="ms-lbl">📡 قناة</div></div>
+          </div>
+          <div class="info-rows">
+            <div class="ir"><span class="ir-k">الاسم الأول</span><span class="ir-v" id="i-fname">—</span></div>
+            <div class="ir"><span class="ir-k">الاسم الأخير</span><span class="ir-v" id="i-lname">—</span></div>
+            <div class="ir"><span class="ir-k">المعرف (@)</span><span class="ir-v y" id="i-user">—</span></div>
+            <div class="ir"><span class="ir-k">User ID</span><span class="ir-v" id="i-id">—</span></div>
+            <div class="ir"><span class="ir-k">تاريخ الانضمام</span><span class="ir-v" id="i-join">—</span></div>
+            <div class="ir"><span class="ir-k">آخر نشاط</span><span class="ir-v" id="i-last">—</span></div>
+            <div class="ir"><span class="ir-k">الحالة</span><span class="ir-v g" id="i-status">نشط</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PAGE: myRoulettes ═══ -->
+    <div class="page" id="page-myRoulettes">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">🎰 روليتاتي</div>
+          <div class="card-badge" id="myR-count">0</div>
+        </div>
+        <div class="card-body">
+          <div id="myR-list"><div style="text-align:center;padding:30px;color:var(--muted)">لا توجد روليتات</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PAGE: myChannels ═══ -->
+    <div class="page" id="page-myChannels">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">📡 قنواتي المضافة</div>
+          <div class="card-badge" id="myCh-count">0</div>
+        </div>
+        <div class="card-body">
+          <div id="myCh-list"><div style="text-align:center;padding:30px;color:var(--muted)">لا توجد قنوات</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PAGE: dashboard (admin) ═══ -->
+    <div class="page" id="page-dashboard">
+      <div class="stats-grid">
+        <div class="scard c1"><span class="ic">👥</span><div class="val" id="s-users">0</div><div class="lbl">المستخدمون</div></div>
+        <div class="scard c2"><span class="ic">🎰</span><div class="val" id="s-active">0</div><div class="lbl">روليتات نشطة</div></div>
+        <div class="scard c3"><span class="ic">📋</span><div class="val" id="s-total">0</div><div class="lbl">إجمالي الروليتات</div></div>
+        <div class="scard c4"><span class="ic">🎟️</span><div class="val" id="s-tickets">0</div><div class="lbl">التذاكر</div></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-title">📊 ملخص سريع</div></div>
+        <div class="card-body">
+          <div class="info-rows">
+            <div class="ir"><span class="ir-k">المستخدمون الكلي</span><span class="ir-v y" id="sum-users">—</span></div>
+            <div class="ir"><span class="ir-k">المحظورون</span><span class="ir-v r" id="sum-banned">—</span></div>
+            <div class="ir"><span class="ir-k">الروليتات النشطة</span><span class="ir-v g" id="sum-active">—</span></div>
+            <div class="ir"><span class="ir-k">إجمالي القنوات</span><span class="ir-v" id="sum-channels">—</span></div>
+            <div class="ir"><span class="ir-k">القنوات الإجبارية</span><span class="ir-v" id="sum-mandatory">—</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PAGE: users (admin) ═══ -->
+    <div class="page" id="page-users">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">👥 كل المستخدمين</div>
+          <div class="card-badge" id="all-users-count">0</div>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr>
+              <th>#</th><th>الاسم</th>
+              <th class="nm">User ID</th>
+              <th class="nm">الانضمام</th>
+              <th>مشاركات</th><th>فوز</th><th>الحالة</th>
+            </tr></thead>
+            <tbody id="allUsersTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PAGE: roulettes (admin) ═══ -->
+    <div class="page" id="page-roulettes">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">🎰 كل الروليتات</div>
+          <div class="card-badge" id="all-r-count">0</div>
+        </div>
+        <div class="card-body" id="all-r-list">
+          <div style="text-align:center;padding:30px;color:var(--muted)">جاري التحميل...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PAGE: banned (admin) ═══ -->
+    <div class="page" id="page-banned">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">🚫 المحظورون</div>
+          <div class="card-badge" id="banned-count">0</div>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>#</th><th>User ID</th><th>تاريخ الحظر</th><th>إجراء</th></tr></thead>
+            <tbody id="bannedTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PAGE: searchUser (admin) ═══ -->
+    <div class="page" id="page-searchUser">
+      <div class="card" style="margin-bottom:20px">
+        <div class="card-head"><div class="card-title">🔍 بحث عن مستخدم</div></div>
+        <div class="card-body">
+          <div class="search-row">
+            <input class="search-in" id="adminSearchIn" type="text" placeholder="User ID" />
+            <button class="search-btn" onclick="adminSearch()">بحث</button>
+          </div>
+        </div>
+      </div>
+      <div class="center-msg" id="as-loading"><div class="spinner"></div>جاري البحث...</div>
+      <div class="center-msg" id="as-notfound"><div class="big">🔎</div>المستخدم غير موجود</div>
+      <div id="as-result" style="display:none">
+        <div class="card">
+          <div class="card-head"><div class="card-title">👤 بيانات المستخدم</div></div>
+          <div class="card-body">
+            <div class="profile-header">
+              <div class="profile-avatar" id="as-av">؟</div>
+              <div>
+                <div class="profile-name" id="as-name">—</div>
+                <div class="profile-user" id="as-user"></div>
+                <div class="profile-uid"  id="as-uid"></div>
+                <div class="badges" id="as-badges"></div>
+              </div>
+            </div>
+            <div class="mini-stats">
+              <div class="ms"><div class="ms-val" id="as-parts">0</div><div class="ms-lbl">مشاركات</div></div>
+              <div class="ms"><div class="ms-val" id="as-wins">0</div><div class="ms-lbl">فوز</div></div>
+              <div class="ms"><div class="ms-val" id="as-rate">0%</div><div class="ms-lbl">معدل الفوز</div></div>
+              <div class="ms"><div class="ms-val" id="as-tickets">0</div><div class="ms-lbl">تذاكر</div></div>
+              <div class="ms"><div class="ms-val" id="as-created">0</div><div class="ms-lbl">روليتات أنشأها</div></div>
+              <div class="ms"><div class="ms-val" id="as-channels">0</div><div class="ms-lbl">قنوات</div></div>
+            </div>
+            <div class="info-rows">
+              <div class="ir"><span class="ir-k">الاسم الكامل</span><span class="ir-v" id="as-fullname">—</span></div>
+              <div class="ir"><span class="ir-k">User ID</span><span class="ir-v" id="as-id">—</span></div>
+              <div class="ir"><span class="ir-k">المعرف</span><span class="ir-v y" id="as-uname">—</span></div>
+              <div class="ir"><span class="ir-k">الانضمام</span><span class="ir-v" id="as-join">—</span></div>
+              <div class="ir"><span class="ir-k">آخر نشاط</span><span class="ir-v" id="as-lastactive">—</span></div>
+              <div class="ir"><span class="ir-k">الحالة</span><span class="ir-v g" id="as-status">—</span></div>
+            </div>
+            <div class="action-row">
+              <button class="btn btn-red"   onclick="banUser()">🚫 حظر</button>
+              <button class="btn btn-green" onclick="unbanUser()">✅ رفع الحظر</button>
+              <button class="btn btn-gold"  onclick="copyId()">📋 نسخ ID</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">جميع الحقوق محفوظة &copy; <b>@H2E_2</b> — بوت روليت الضباب</div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ════════════════════════════════════════════
+// CONFIG
+// ════════════════════════════════════════════
+const API = '';                     // نفس السيرفر
+const DEMO = false;                 // مربوط مع البوت
+const ADMIN_PASSWORD = 'Ahmeddhabeb01';
+
+// ════════════════════════════════════════════
+// DEMO DATA
+// ════════════════════════════════════════════
+const DEMO_STATS = {
+  total_users:1247, active_roulettes:8, total_roulettes:342,
+  total_tickets:5891, banned_users:12, total_channels:34, mandatory_channels:2
+};
+const DEMO_USERS = [
+  {id:'111111111',first_name:'أحمد',  last_name:'علي',  username:'ahmed_ali', joined_date:'2024-01-15',last_active:'2025-03-10',participations:24,wins:3,tickets:18,created:2,channels:1,banned:false},
+  {id:'222222222',first_name:'محمد',  last_name:'خالد', username:'mkh2024',   joined_date:'2024-02-20',last_active:'2025-03-09',participations:15,wins:1,tickets:7, created:0,channels:2,banned:false},
+  {id:'333333333',first_name:'عبدالله',last_name:null,  username:null,        joined_date:'2024-03-01',last_active:'2025-03-08',participations:42,wins:8,tickets:35,created:5,channels:3,banned:false},
+  {id:'444444444',first_name:'سارة',  last_name:'محمود',username:'sara_m',    joined_date:'2024-04-10',last_active:'2025-03-07',participations:6, wins:0,tickets:2, created:0,channels:0,banned:true },
+  {id:'555555555',first_name:'علي',   last_name:'حسن',  username:'ali_h99',   joined_date:'2024-05-22',last_active:'2025-03-06',participations:31,wins:4,tickets:22,created:1,channels:2,banned:false},
+  {id:'666666666',first_name:'فاطمة', last_name:'يوسف', username:'fatima_y',  joined_date:'2024-06-01',last_active:'2025-03-05',participations:19,wins:2,tickets:14,created:3,channels:1,banned:false},
+];
+const DEMO_ROULETTES = [
+  {id:'r001',title:'روليت الأبطال',active:true, participants:48,winners:[],creator_id:'111111111',created_at:'2025-03-08'},
+  {id:'r002',title:'روليت VIP',    active:false,participants:120,winners:['222222222'],creator_id:'333333333',created_at:'2025-02-15'},
+  {id:'r003',title:'روليت النجوم', active:true, participants:23,winners:[],creator_id:'111111111',created_at:'2025-03-09'},
+  {id:'r004',title:'روليت الخير',  active:false,participants:88,winners:['444444444','555555555'],creator_id:'666666666',created_at:'2025-01-20'},
+];
+
+// ════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════
+let currentUser  = null;   // {id, data, isAdmin}
+let currentPage  = '';
+let adminSearchResult = null;
+
+// ════════════════════════════════════════════
+// LOGIN
+// ════════════════════════════════════════════
+let activeTab = 'user';
+function switchTab(t) {
+  activeTab = t;
+  document.querySelectorAll('.login-tab').forEach((b,i)=> b.classList.toggle('active', (i===0&&t==='user')||(i===1&&t==='admin')));
+  document.getElementById('tabUser').style.display  = t==='user'  ? '' : 'none';
+  document.getElementById('tabAdmin').style.display = t==='admin' ? '' : 'none';
+  document.getElementById('loginErr').style.display = 'none';
+}
+
+async function loginUser() {
+  const id = document.getElementById('userIdIn').value.trim();
+  if (!id) return;
+  let userData;
+  if (DEMO) {
+    userData = DEMO_USERS.find(u => u.id === id);
+  } else {
+    try {
+      const r = await fetch(API+'/api/user/'+id);
+      const d = await r.json();
+      userData = d.found ? d : null;
+    } catch { userData = null; }
+  }
+  if (!userData) {
+    document.getElementById('loginErr').style.display = 'block';
+    return;
+  }
+  currentUser = { id, data: userData, isAdmin: false };
+  startApp();
+}
+
+function loginAdmin() {
+  const pass = document.getElementById('adminPass').value;
+  if (pass !== ADMIN_PASSWORD) {
+    document.getElementById('loginErr').style.display = 'block';
+    return;
+  }
+  currentUser = { id:'admin', data:{ first_name:'أدمن', username:'H2E_2' }, isAdmin: true };
+  startApp();
+}
+
+// ════════════════════════════════════════════
+// APP START
+// ════════════════════════════════════════════
+function startApp() {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+
+  const u = currentUser;
+  const name = u.isAdmin ? 'أدمن' : [u.data.first_name, u.data.last_name].filter(Boolean).join(' ');
+  document.getElementById('sb-av').textContent   = (name||'؟')[0];
+  document.getElementById('sb-name').textContent = name;
+  document.getElementById('sb-role').textContent = u.isAdmin ? '⭐ مشرف' : '👤 مستخدم';
+  document.getElementById('sb-role-label').textContent = u.isAdmin ? 'لوحة الأدمن' : 'لوحة المستخدم';
+
+  if (u.isAdmin) {
+    document.getElementById('nav-user-sec').style.display  = 'none';
+    document.getElementById('nav-admin-sec').style.display = '';
+    goPage('dashboard');
+    loadAdminData();
+  } else {
+    goPage('myProfile');
+    loadUserProfile();
+  }
+}
+
+// ════════════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════════════
+const pageTitles = {
+  myProfile:   'ملفي <span>الشخصي</span>',
+  myRoulettes: 'روليتاتي',
+  myChannels:  'قنواتي <span>المضافة</span>',
+  dashboard:   'لوحة <span>الإحصائيات</span>',
+  users:       'كل <span>المستخدمين</span>',
+  roulettes:   'الروليتات <span>الكلية</span>',
+  banned:      'المستخدمون <span>المحظورون</span>',
+  searchUser:  'بحث عن <span>مستخدم</span>',
+};
+
+function goPage(p) {
+  document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(el => el.classList.remove('active'));
+  document.getElementById('page-'+p)?.classList.add('active');
+  document.getElementById('nav-'+p)?.classList.add('active');
+  document.getElementById('pageTitle').innerHTML = pageTitles[p] || p;
+  currentPage = p;
+  if (window.innerWidth <= 768) document.getElementById('sidebar').classList.remove('open');
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+function logout() {
+  currentUser = null;
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('userIdIn').value = '';
+  document.getElementById('adminPass').value = '';
+}
+
+// ════════════════════════════════════════════
+// USER PROFILE LOAD
+// ════════════════════════════════════════════
+function loadUserProfile() {
+  const u = currentUser.data;
+  const name = [u.first_name, u.last_name].filter(Boolean).join(' ');
+  document.getElementById('p-av').textContent    = (u.first_name||'؟')[0];
+  document.getElementById('p-name').textContent  = name;
+  document.getElementById('p-user').textContent  = u.username ? '@'+u.username : '';
+  document.getElementById('p-uid').textContent   = 'ID: '+currentUser.id;
+  document.getElementById('i-fname').textContent = u.first_name || '—';
+  document.getElementById('i-lname').textContent = u.last_name  || '—';
+  document.getElementById('i-user').textContent  = u.username ? '@'+u.username : '—';
+  document.getElementById('i-id').textContent    = currentUser.id;
+  document.getElementById('i-join').textContent  = fmtDate(u.joined_date);
+  document.getElementById('i-last').textContent  = fmtDate(u.last_active);
+
+  const badges = document.getElementById('p-badges');
+  badges.innerHTML = u.banned
+    ? '<span class="badge ban">🚫 محظور</span>'
+    : '<span class="badge ok">✅ نشط</span>';
+  const statusEl = document.getElementById('i-status');
+  statusEl.textContent = u.banned ? 'محظور' : 'نشط';
+  statusEl.className = 'ir-v '+(u.banned?'r':'g');
+
+  cntAnim('p-parts',   u.participations||0);
+  cntAnim('p-wins',    u.wins||0);
+  cntAnim('p-tickets', u.tickets||0);
+  cntAnim('p-created', u.created||0);
+  cntAnim('p-channels',u.channels||0);
+  document.getElementById('p-rate').textContent = (u.participations>0 ? Math.round(u.wins/u.participations*100) : 0)+'%';
+
+  // Roulettes
+  const myR = DEMO_ROULETTES.filter(r => r.creator_id === currentUser.id);
+  document.getElementById('myR-count').textContent = myR.length;
+  document.getElementById('myR-list').innerHTML = myR.length
+    ? myR.map(r => rItem(r)).join('')
+    : '<div style="text-align:center;padding:24px;color:var(--muted)">لا توجد روليتات</div>';
+
+  // Channels
+  const chs = Array.isArray(u.channels) ? u.channels : (u.channels>0 ? [{channel_id:'-100xxx',channel_username:'my_channel',added_date:u.joined_date}] : []);
+  const chCount = typeof u.channels === 'number' ? u.channels : chs.length;
+  document.getElementById('myCh-count').textContent = chCount;
+  document.getElementById('myCh-list').innerHTML = chs.length
+    ? chs.map(ch=>`<div class="ch-item"><span class="ch-ic">📡</span><span class="ch-name">${ch.channel_username?'@'+ch.channel_username:ch.channel_id}</span><span class="ch-date">${fmtDate(ch.added_date)}</span></div>`).join('')
+    : '<div style="text-align:center;padding:24px;color:var(--muted)">لا توجد قنوات</div>';
+}
+
+function rItem(r) {
+  return `<div class="r-item">
+    <span class="r-ic">🎰</span>
+    <div class="r-info">
+      <div class="r-title">${r.title||'روليت'}</div>
+      <div class="r-meta">${r.participants||0} مشارك — ${fmtDate(r.created_at)}</div>
+    </div>
+    <span class="r-badge ${r.active?'on':'off'}">${r.active?'نشط':'منتهي'}</span>
+  </div>`;
+}
+
+// ════════════════════════════════════════════
+// ADMIN DATA
+// ════════════════════════════════════════════
+function loadAdminData() {
+  const s = DEMO_STATS;
+  cntAnim('s-users',   s.total_users);
+  cntAnim('s-active',  s.active_roulettes);
+  cntAnim('s-total',   s.total_roulettes);
+  cntAnim('s-tickets', s.total_tickets);
+  document.getElementById('sum-users').textContent     = s.total_users;
+  document.getElementById('sum-banned').textContent    = s.banned_users;
+  document.getElementById('sum-active').textContent    = s.active_roulettes;
+  document.getElementById('sum-channels').textContent  = s.total_channels || '—';
+  document.getElementById('sum-mandatory').textContent = s.mandatory_channels || '—';
+
+  // Users table
+  const users = DEMO_USERS;
+  document.getElementById('all-users-count').textContent = users.length+' مستخدم';
+  document.getElementById('allUsersTable').innerHTML = users.map((u,i)=>`
+    <tr onclick="adminQuickSearch('${u.id}')">
+      <td style="color:var(--muted)">${i+1}</td>
+      <td><div class="t-name">${u.first_name}${u.last_name?' '+u.last_name:''}</div><div class="t-sub">${u.username?'@'+u.username:'—'}</div></td>
+      <td class="t-id nm">${u.id}</td>
+      <td class="nm" style="color:var(--muted);font-size:11px">${fmtDate(u.joined_date)}</td>
+      <td class="t-num">${u.participations}</td>
+      <td class="t-win">${u.wins}</td>
+      <td class="t-st"><span class="${u.banned?'ban':'ok'}">${u.banned?'محظور':'نشط'}</span></td>
+    </tr>`).join('');
+
+  // Roulettes
+  const rs = DEMO_ROULETTES;
+  document.getElementById('all-r-count').textContent = rs.length;
+  document.getElementById('all-r-list').innerHTML = rs.map(r=>rItem(r)).join('');
+
+  // Banned
+  const banned = DEMO_USERS.filter(u=>u.banned);
+  document.getElementById('banned-count').textContent = banned.length;
+  document.getElementById('bannedTable').innerHTML = banned.map((u,i)=>`
+    <tr>
+      <td style="color:var(--muted)">${i+1}</td>
+      <td class="t-id">${u.id}</td>
+      <td style="color:var(--muted);font-size:11px">${fmtDate(u.joined_date)}</td>
+      <td><button class="btn btn-green" style="padding:5px 12px;font-size:11px" onclick="unbanById('${u.id}')">رفع الحظر</button></td>
+    </tr>`).join('');
+}
+
+function adminQuickSearch(id) {
+  goPage('searchUser');
+  document.getElementById('adminSearchIn').value = id;
+  adminSearch();
+}
+
+async function adminSearch() {
+  const id = document.getElementById('adminSearchIn').value.trim();
+  if (!id) return;
+  hide2('as-result'); hide2('as-notfound');
+  show2('as-loading');
+  await delay(DEMO ? 300 : 0);
+  const u = DEMO ? DEMO_USERS.find(x=>x.id===id) : null;
+  hide2('as-loading');
+  if (!u) { show2('as-notfound'); return; }
+  adminSearchResult = u;
+  renderSearchResult(u);
+  show2('as-result');
+}
+
+function renderSearchResult(u) {
+  const name = [u.first_name,u.last_name].filter(Boolean).join(' ');
+  document.getElementById('as-av').textContent       = (u.first_name||'؟')[0];
+  document.getElementById('as-name').textContent     = name;
+  document.getElementById('as-user').textContent     = u.username?'@'+u.username:'';
+  document.getElementById('as-uid').textContent      = 'ID: '+u.id;
+  document.getElementById('as-fullname').textContent = name;
+  document.getElementById('as-id').textContent       = u.id;
+  document.getElementById('as-uname').textContent    = u.username?'@'+u.username:'—';
+  document.getElementById('as-join').textContent     = fmtDate(u.joined_date);
+  document.getElementById('as-lastactive').textContent = fmtDate(u.last_active);
+  const stEl = document.getElementById('as-status');
+  stEl.textContent = u.banned?'محظور':'نشط';
+  stEl.className   = 'ir-v '+(u.banned?'r':'g');
+  const bg = document.getElementById('as-badges');
+  bg.innerHTML = u.banned ? '<span class="badge ban">🚫 محظور</span>' : '<span class="badge ok">✅ نشط</span>';
+  cntAnim('as-parts',   u.participations||0);
+  cntAnim('as-wins',    u.wins||0);
+  cntAnim('as-tickets', u.tickets||0);
+  cntAnim('as-created', u.created||0);
+  cntAnim('as-channels',typeof u.channels==='number'?u.channels:0);
+  document.getElementById('as-rate').textContent = (u.participations>0?Math.round(u.wins/u.participations*100):0)+'%';
+}
+
+function banUser()   { if(!adminSearchResult)return; adminSearchResult.banned=true;  renderSearchResult(adminSearchResult); toast('🚫 تم حظر المستخدم'); }
+function unbanUser() { if(!adminSearchResult)return; adminSearchResult.banned=false; renderSearchResult(adminSearchResult); toast('✅ تم رفع الحظر'); }
+function unbanById(id){ const u=DEMO_USERS.find(x=>x.id===id); if(u){u.banned=false; toast('✅ تم رفع الحظر'); loadAdminData();} }
+function copyId()    { if(!adminSearchResult)return; navigator.clipboard?.writeText(adminSearchResult.id); toast('📋 تم نسخ الـ ID'); }
+
+// ════════════════════════════════════════════
+// HELPERS
+// ════════════════════════════════════════════
+function fmtDate(s) {
+  if (!s) return '—';
+  try { return new Date(s).toLocaleDateString('ar-SA',{year:'numeric',month:'short',day:'numeric'}); }
+  catch { return s; }
+}
+function cntAnim(id, target) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const dur=700, s=performance.now();
+  const t = now => { const p=Math.min((now-s)/dur,1); el.textContent=Math.floor(p*target); if(p<1)requestAnimationFrame(t); else el.textContent=target; };
+  requestAnimationFrame(t);
+}
+function show2(id){ document.getElementById(id).classList.add('show'); document.getElementById(id).style.display=''; }
+function hide2(id){ document.getElementById(id).classList.remove('show'); document.getElementById(id).style.display='none'; }
+function delay(ms){ return new Promise(r=>setTimeout(r,ms)); }
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2500);
+}
+
+// Enter key
+document.getElementById('adminSearchIn')?.addEventListener('keydown', e => { if(e.key==='Enter') adminSearch(); });
+document.getElementById('userIdIn')?.addEventListener('keydown',      e => { if(e.key==='Enter') loginUser(); });
+document.getElementById('adminPass')?.addEventListener('keydown',     e => { if(e.key==='Enter') loginAdmin(); });
+</script>
+</body>
+</html>
